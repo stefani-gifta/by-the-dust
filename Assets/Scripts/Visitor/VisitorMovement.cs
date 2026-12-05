@@ -4,9 +4,9 @@ using UnityEngine;
 public class VisitorMovement : MonoBehaviour
 {
     [Header("Movement")]
-    [SerializeField] private float movementSpeed = 2f;
+    [SerializeField] private float movementSpeed = 1f;
     [SerializeField] private Vector3 movementDirection = Vector3.forward;
-    [SerializeField] private float maxDistance = 20f;
+    [SerializeField] private float maxDistance = 5f;
     
     [Header("Finish")]
     [SerializeField] private bool destroyOnFinish = true;
@@ -15,8 +15,14 @@ public class VisitorMovement : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private string walkingParameter = "IsWalking";
     
+    [Header("Turning")]
+    [SerializeField] private float turnAngle = 90f;
+    [SerializeField] private float turnSpeed = 180f;
+    
+    
     private string currentState = "Idle";
     private Vector3 startPosition;
+    private Quaternion targetRotation;
 
     private void Awake()
     {
@@ -43,6 +49,10 @@ public class VisitorMovement : MonoBehaviour
         {
             Walk();
         }
+        else if (currentState == "Turning")
+        {
+            Turn();
+        }
     }
 
     private void Walk()
@@ -50,8 +60,9 @@ public class VisitorMovement : MonoBehaviour
         transform.Translate(movementDirection * movementSpeed * Time.deltaTime, Space.World);
         if (HasReachedDestination())
         {
+            targetRotation = transform.rotation * Quaternion.Euler(0f, turnAngle, 0f);
+            currentState = "Turning";
             UpdateAnimation();
-            currentState = "Stopped";
         }
     }
 
@@ -64,7 +75,19 @@ public class VisitorMovement : MonoBehaviour
     {
         if (animator != null)
         {
-            animator.SetBool(walkingParameter, true);
+            animator.SetBool(walkingParameter, currentState == "Walking"); 
+            Debug.Log(animator.GetCurrentAnimatorStateInfo(0).ToString());
+        }
+    }
+
+    private void Turn()
+    {
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
+        if (Quaternion.Angle(transform.rotation, targetRotation) < 0.1f)
+        {
+            transform.rotation = targetRotation;
+            currentState = "Stopped";
+            UpdateAnimation();
         }
     }
 }

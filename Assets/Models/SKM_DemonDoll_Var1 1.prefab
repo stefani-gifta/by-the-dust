@@ -117,12 +117,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1614729394e50c448351c1d72cdd392, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  movementSpeed: 2
+  movementSpeed: 1
   movementDirection: {x: 0, y: 0, z: 1}
-  maxDistance: 20
+  maxDistance: 3.5
   destroyOnFinish: 1
   animator: {fileID: 7032288927394196534}
   walkingParameter: IsWalking
+  turnAngle: 90
+  turnSpeed: 180
 --- !u!95 &7032288927394196534 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 5e089ae1c9732b8418eb03b7b373e87e, type: 3}
